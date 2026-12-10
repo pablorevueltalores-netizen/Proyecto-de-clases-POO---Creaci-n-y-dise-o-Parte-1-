@@ -1,0 +1,113 @@
+@startuml
+title DevStudio S.L. - Diagrama de clases UML
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide empty members
+
+abstract class Empleado {
+  # idEmpleado: String
+  # nombre: String
+  # tarifaHora: double
+  # disponible: boolean
+  --
+  + calcularCosteJornada(horas: int): double
+  {abstract} + mostrarFicha(): void
+  {abstract} + puedeAsignarseAProyecto(proyectosActuales: int): boolean
+}
+
+class DesarrolladorJunior {
+  - tutorAsignado: DesarrolladorSenior
+  - proyectoAsignado: ProyectoSoftware
+  --
+  + mostrarFicha(): void
+  + puedeAsignarseAProyecto(proyectosActuales: int): boolean
+}
+
+class DesarrolladorSenior {
+  - plusEspecialidad: double
+  - listaProyectos: ArrayList<ProyectoSoftware>
+  --
+  + mostrarFicha(): void
+  + calcularCosteJornada(horas: int): double
+  + puedeAsignarseAProyecto(proyectosActuales: int): boolean
+}
+
+class ProjectManager {
+  - plusGestion: double
+  - listaProyectosLiderados: ArrayList<ProyectoSoftware>
+  --
+  + mostrarFicha(): void
+  + puedeAsignarseAProyecto(proyectosActuales: int): boolean
+  + aprobarPresupuesto(proyecto: ProyectoSoftware): boolean
+  + evaluarRiesgoProyecto(proyecto: ProyectoSoftware): boolean
+}
+
+class ProyectoSoftware {
+  - nombreProyecto: String
+  - cliente: String
+  - presupuestoMaximo: double
+  - managerResponsable: ProjectManager
+  - equipoTrabajo: ArrayList<Empleado>
+  - listaTareas: ArrayList<Tarea>
+  --
+  + agregarEmpleado(empleado: Empleado): void
+  + agregarTarea(tarea: Tarea): void
+  + calcularCosteTotal(): double
+  + calcularProgreso(): double
+  + generarInforme(): void
+}
+
+class Tarea {
+  - codigo: String
+  - descripcion: String
+  - horasEstimadas: int
+  - horasReales: int
+  - estado: EstadoTarea
+  - empleadoAsignado: Empleado
+  --
+  + imputarHoras(horas: int): void
+  + asignarEmpleado(empleado: Empleado): void
+  + calcularCosteTarea(): double
+  + finalizarTarea(): void
+}
+
+enum EstadoTarea {
+  PENDIENTE
+  EN_PROCESO
+  FINALIZADA
+}
+
+' Herencia
+DesarrolladorJunior --|> Empleado
+DesarrolladorSenior --|> Empleado
+ProjectManager --|> Empleado
+
+' Asociaciones y multiplicidades
+ProyectoSoftware "0..*" -- "1" ProjectManager : liderado por
+ProyectoSoftware "0..*" -- "0..*" DesarrolladorSenior : equipo
+ProyectoSoftware "0..*" -- "0..1" DesarrolladorJunior : asignación
+DesarrolladorSenior "0..*" -- "0..1" DesarrolladorJunior : tutoriza
+Empleado "0..*" -- "0..1" Tarea : tiene asignada
+
+' Composición: las tareas pertenecen al proyecto
+ProyectoSoftware "1" *-- "0..*" Tarea : contiene
+
+' Estado de la tarea
+Tarea ..> EstadoTarea : utiliza
+
+note right of DesarrolladorJunior
+  Restricción:
+  solo puede estar asignado
+  a un proyecto simultáneamente.
+end note
+
+note right of DesarrolladorSenior
+  Puede participar en varios
+  proyectos simultáneamente.
+end note
+
+note right of ProjectManager
+  Puede liderar varios proyectos.
+end note
+
+@enduml
