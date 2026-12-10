@@ -1,4 +1,4 @@
-package entornos_de_desarrollo.ProyectoPOO;
+package ProyectoPOO;
 
 public class Tarea {
     private String codigo;

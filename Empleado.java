@@ -1,4 +1,4 @@
-package entornos_de_desarrollo.ProyectoPOO;
+package ProyectoPOO;
 
 public  abstract class Empleado {
     
